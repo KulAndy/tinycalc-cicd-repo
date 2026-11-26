@@ -1,0 +1,42 @@
+
+jenkins:
+  systemMessage: |
+    Jenkins skonfigurowany automatycznie przez JCasC.
+    Konfiguracja przechowywana w Git.
+
+  numExecutors: 2
+  mode: NORMAL
+
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_ID}"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+  crumbIssuer:
+    standard:
+      excludeClientIPFromCrumb: true
+
+  numClouds: 0
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - string:
+              scope: GLOBAL
+              id: github-token
+              description: GitHub Personal Access Token
+              secret: "${GITHUB_TOKEN}"
+
+jobs:
+  - file: /var/jenkins_home/casc_configs/jobs.groovy
+
+unclassified:
+  location:
+    url: "http://localhost:8080/"

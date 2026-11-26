@@ -1,0 +1,103 @@
+
+# Nazwa workflow widoczna w zakładce GitHub → Actions
+name: Python CI
+
+# Zdarzenia (eventy), które uruchamiają pipeline
+on:
+  # Uruchom workflow po pushu na branch main
+  push:
+    branches: [main]
+
+  # Uruchom workflow przy utworzeniu lub aktualizacji Pull Request
+  pull_request:
+
+  # Umożliwia ręczne uruchomienie workflow z poziomu GitHub Actions
+  workflow_dispatch:
+
+# Uprawnienia przypisane do tokena GITHUB_TOKEN
+permissions:
+  # Workflow może tylko odczytywać zawartość repozytorium
+  contents: read
+
+# Kontrola równoległych uruchomień workflow
+concurrency:
+  # Każdy branch/ref ma osobną grupę uruchomień
+  group: ci-${{ github.ref }}
+
+  # Jeśli pojawi się nowsze uruchomienie w tej samej grupie,
+  # poprzednie zostanie anulowane
+  cancel-in-progress: true
+
+# Definicja zadań (jobs) wykonywanych przez workflow
+jobs:
+
+  # Identyfikator joba – test
+  test:
+
+    # Nazwa widoczna w interfejsie GitHub Actions
+    name: Tests (Python 3.12)
+
+    # Działa na ubuntu
+    # lista https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job
+    runs-on: ubuntu-latest
+
+    # Lista kroków wykonywanych kolejno w ramach joba
+    steps:
+
+      # Krok 1: pobranie kodu z repozytorium
+      - name: Checkout repository
+
+        # Gotowa akcja GitHub – checkout
+        # Pobiera kod repozytorium na runner
+        uses: actions/checkout@v4
+
+      # Krok 2: konfiguracja środowiska Python
+      - name: Set up Python
+
+        # Akcja instalująca/konfigurująca wybraną wersję Pythona
+        uses: actions/setup-python@v5
+
+        # Parametry przekazywane do akcji
+        with:
+          # Wersja interpretera Python
+          python-version: "3.12"
+
+          # Włączenie cache dla zależności pip
+          # Przy kolejnych uruchomieniach może przyspieszyć instalację
+          cache: pip
+
+      # Krok 3: instalacja zależności projektu
+      - name: Install dependencies
+
+        # Polecenie shell wykonywane na runnerze
+        run: python -m pip install -r requirements.txt
+
+      # Krok 4: uruchomienie testów jednostkowych
+      - name: Run tests
+
+        # Blok wieloliniowych poleceń shell
+        run: |
+          mkdir -p reports
+          python -m pytest -q --junitxml=reports/junit.xml
+
+      # Krok 5: zapisanie raportu testów jako artifact
+      - name: Upload test report
+
+        # always() oznacza wykonanie kroku również wtedy,
+        # gdy wcześniejszy krok zakończył się błędem
+        if: always()
+
+        # Gotowa akcja do przesyłania artefaktów
+        uses: actions/upload-artifact@v4
+
+        # Parametry akcji
+        with:
+          # Nazwa artefaktu widoczna w szczegółach workflow
+          name: pytest-report
+
+          # Plik, który ma zostać zapisany
+          path: reports/junit.xml
+
+          # Nie oznaczaj całego joba jako nieudanego,
+          # jeśli raport nie został wygenerowany
+          if-no-files-found: ignore
