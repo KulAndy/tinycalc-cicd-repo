@@ -9,8 +9,12 @@ if (!owner || !repo) {
 }
 
 multibranchPipelineJob('tinycalc') {
+
     displayName('TinyCalc - Multibranch CI')
-    description('TinyCalc - Multibranch Pipeline')
+
+    description(
+        'Automatically generated Multibranch Pipeline for TinyCalc.'
+    )
 
     branchSources {
         branchSource {
@@ -18,20 +22,18 @@ multibranchPipelineJob('tinycalc') {
                 github {
                     id('tinycalc-github-source')
 
-                    // Wymagane parametry GitHub Branch Source
                     repositoryUrl('')
                     configuredByUrl(false)
 
-                    // Repozytorium
                     repoOwner(owner)
                     repository(repo)
-                    credentialsId('github-token')
+
+                    credentialsId('github-user-token')
 
                     traits {
                         gitHubBranchDiscovery {
                             strategyId(1)
                         }
-
                         gitHubPullRequestDiscovery {
                             strategyId(1)
                         }
@@ -54,4 +56,10 @@ multibranchPipelineJob('tinycalc') {
         }
     }
 
+    // Automatyczne skanowanie repozytorium co 5 minut
+    triggers {
+        periodicFolderTrigger {
+            interval('5m')
+        }
+    }
 }

@@ -3,17 +3,17 @@ FROM jenkins/jenkins:lts-jdk21
 
 USER root
 
-ARG DOCKER_GID=999
-
-# Docker CLI potrzebny do komunikacji z daemonem hosta
+# Docker CLI, Git i Python potrzebne pipeline'om.
+# Docker będzie komunikował się z daemonem hosta przez docker.sock.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends docker.io \
+    && apt-get install -y --no-install-recommends \
+        docker.io \
+        git \
+        python3 \
+        python3-venv \
+        ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Dostęp użytkownika Jenkins do socketu Dockera
-RUN groupadd -g ${DOCKER_GID} docker-host \
-    || groupmod -g ${DOCKER_GID} docker-host \
-    && usermod -aG docker-host jenkins
 
 COPY plugins.txt /usr/share/jenkins/ref/plugins.txt
 

@@ -5,8 +5,9 @@ jenkins:
   # Komunikat wyświetlany na stronie głównej Jenkinsa.
   # Informuje, że konfiguracja jest zarządzana jako kod (JCasC).
   systemMessage: |
-    Jenkins skonfigurowany automatycznie przez JCasC.
-    Konfiguracja przechowywana w Git.
+    TinyCalc CI/CD
+    Jenkins configured automatically using Configuration as Code.
+    Configuration is maintained in Git.
 
   # Liczba executorów na głównym węźle Jenkinsa.
   # Określa, ile zadań może być wykonywanych równolegle.
@@ -38,28 +39,17 @@ jenkins:
 
 
 # Konfiguracja credentials przechowywanych w Jenkinsie.
+
 credentials:
   system:
     domainCredentials:
       - credentials:
-
-          # Credential typu Secret Text.
-          # Wykorzystamy go do uwierzytelniania Jenkinsa w GitHubie.
-          - string:
-              # Zakres GLOBAL oznacza dostępność credentiala
-              # dla wszystkich jobów, które mają do niego uprawnienia.
+          - usernamePassword:
               scope: GLOBAL
-
-              # Identyfikator używany później w Job DSL
-              # i konfiguracji źródła GitHub.
-              id: github-token
-
-              # Opis widoczny w konfiguracji credentials.
-              description: GitHub Personal Access Token
-
-              # Wartość tokena pobierana ze zmiennej środowiskowej.
-              secret: "${GITHUB_TOKEN}"
-
+              id: github-user-token
+              description: GitHub Username and Personal Access Token
+              username: "${GITHUB_OWNER}"
+              password: "${GITHUB_TOKEN}"
 
 # Automatyczne tworzenie zadań Jenkinsa przy użyciu Job DSL.
 jobs:
@@ -76,4 +66,4 @@ unclassified:
 
     # Adres Jenkinsa wykorzystywany m.in. w linkach i powiadomieniach.
     # Dostosuj go, jeśli Jenkins będzie dostępny pod innym adresem.
-    url: "http://localhost:8080/"
+    url: "${JENKINS_URL}"

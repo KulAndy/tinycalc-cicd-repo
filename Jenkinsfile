@@ -1,46 +1,73 @@
+
 pipeline {
     agent any
 
     options {
         timestamps()
-        timeout(time: 10, unit: 'MINUTES')
-        buildDiscarder(logRotator(numToKeepStr: '10'))
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        IMAGE_NAME = 'tinycalc'
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
             }
         }
 
-        stage('Test in Python container') {
+        stage('Prepare Python') {
             steps {
-                script {
-                    docker.image('python:3.12-slim').inside {
-                        sh 'python -m pip install -r requirements.txt'
-                        sh 'PYTHONPATH=src python -m pytest -q'
-                    }
-                }
+                sh '''
+                    python3 -m venv .venv
+                    .venv/bin/python -m pip install --upgrade pip
+                    .venv/bin/pip install -r requirements.txt
+                    .venv/bin/pip install pytest
+                    .venv/bin/pip install -e .
+                '''
+            }
+        }
+
+        stage('Tests') {
+            steps {
+                sh '''
+                    mkdir -p reports
+
+                    .venv/bin/python -m pytest \
+                        -v \
+                        --junitxml=reports/junit.xml
+                '''
             }
         }
 
         stage('Build Docker image') {
             steps {
-                sh 'docker build -t tinycalc:${BUILD_NUMBER} .'
+                sh '''
+                    docker build \
+                        -t ${IMAGE_NAME}:${BUILD_NUMBER} \
+                        .
+                '''
             }
         }
     }
 
     post {
         always {
-            echo 'Pipeline finished'
+            junit(
+                testResults: 'reports/junit.xml',
+                allowEmptyResults: true
+            )
         }
+
         success {
-            echo 'Tests passed and Docker image was built'
+            echo 'TinyCalc pipeline completed successfully.'
         }
+
         failure {
-            echo 'Pipeline failed - inspect the console log'
+            echo 'TinyCalc pipeline failed.'
         }
     }
 }
