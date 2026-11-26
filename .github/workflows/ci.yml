@@ -74,11 +74,9 @@ jobs:
 
       # Krok 4: uruchomienie testów jednostkowych
       - name: Run tests
-
-        # Blok wieloliniowych poleceń shell
         run: |
           mkdir -p reports
-          python -m pytest -q --junitxml=reports/junit.xml
+          PYTHONPATH=src python -m pytest -q --junitxml=reports/junit.xml
 
       # Krok 5: zapisanie raportu testów jako artifact
       - name: Upload test report
