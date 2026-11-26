@@ -10,16 +10,19 @@ if (!owner || !repo) {
 
 multibranchPipelineJob('tinycalc') {
     displayName('TinyCalc - Multibranch CI')
-
-    description(
-        'Automatycznie utworzony przez Jenkins Job DSL'
-    )
+    description('TinyCalc - Multibranch Pipeline')
 
     branchSources {
         branchSource {
             source {
                 github {
                     id('tinycalc-github-source')
+
+                    // Wymagane parametry GitHub Branch Source
+                    repositoryUrl('')
+                    configuredByUrl(false)
+
+                    // Repozytorium
                     repoOwner(owner)
                     repository(repo)
                     credentialsId('github-token')
@@ -51,7 +54,4 @@ multibranchPipelineJob('tinycalc') {
         }
     }
 
-    triggers {
-        periodic(5)
-    }
 }

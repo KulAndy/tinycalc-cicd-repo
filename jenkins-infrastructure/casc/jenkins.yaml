@@ -1,42 +1,79 @@
 
+# Główna konfiguracja instancji Jenkins.
 jenkins:
+
+  # Komunikat wyświetlany na stronie głównej Jenkinsa.
+  # Informuje, że konfiguracja jest zarządzana jako kod (JCasC).
   systemMessage: |
     Jenkins skonfigurowany automatycznie przez JCasC.
     Konfiguracja przechowywana w Git.
 
+  # Liczba executorów na głównym węźle Jenkinsa.
+  # Określa, ile zadań może być wykonywanych równolegle.
   numExecutors: 2
+
+  # Tryb pracy węzła głównego:
+  # NORMAL - Jenkins może wykonywać zadania na kontrolerze.
   mode: NORMAL
 
+  # Konfiguracja mechanizmu uwierzytelniania.
   securityRealm:
     local:
+      # Wyłączenie możliwości samodzielnego rejestrowania użytkowników.
       allowsSignup: false
+
+      # Lista użytkowników tworzonych automatycznie podczas uruchamiania.
       users:
         - id: "${JENKINS_ADMIN_ID}"
+          # Hasło pobierane ze zmiennej środowiskowej.
+          # Nie zapisujemy hasła bezpośrednio w pliku YAML.
           password: "${JENKINS_ADMIN_PASSWORD}"
 
+  # Konfiguracja autoryzacji, czyli określenie,
+  # jakie działania mogą wykonywać zalogowani użytkownicy.
   authorizationStrategy:
     loggedInUsersCanDoAnything:
+      # Użytkownicy niezalogowani nie mogą odczytywać Jenkinsa.
       allowAnonymousRead: false
 
-  crumbIssuer:
-    standard:
-      excludeClientIPFromCrumb: true
 
-  numClouds: 0
-
+# Konfiguracja credentials przechowywanych w Jenkinsie.
 credentials:
   system:
     domainCredentials:
       - credentials:
+
+          # Credential typu Secret Text.
+          # Wykorzystamy go do uwierzytelniania Jenkinsa w GitHubie.
           - string:
+              # Zakres GLOBAL oznacza dostępność credentiala
+              # dla wszystkich jobów, które mają do niego uprawnienia.
               scope: GLOBAL
+
+              # Identyfikator używany później w Job DSL
+              # i konfiguracji źródła GitHub.
               id: github-token
+
+              # Opis widoczny w konfiguracji credentials.
               description: GitHub Personal Access Token
+
+              # Wartość tokena pobierana ze zmiennej środowiskowej.
               secret: "${GITHUB_TOKEN}"
 
+
+# Automatyczne tworzenie zadań Jenkinsa przy użyciu Job DSL.
 jobs:
+
+  # Wczytanie skryptu Groovy odpowiedzialnego za tworzenie jobów.
   - file: /var/jenkins_home/casc_configs/jobs.groovy
 
+
+# Konfiguracja dodatkowych ustawień Jenkinsa.
 unclassified:
+
+  # Podstawowe informacje o instancji Jenkinsa.
   location:
+
+    # Adres Jenkinsa wykorzystywany m.in. w linkach i powiadomieniach.
+    # Dostosuj go, jeśli Jenkins będzie dostępny pod innym adresem.
     url: "http://localhost:8080/"
