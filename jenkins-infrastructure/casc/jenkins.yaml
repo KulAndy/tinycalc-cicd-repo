@@ -46,8 +46,8 @@ credentials:
       - credentials:
           - usernamePassword:
               scope: GLOBAL
-              id: github-user-token
-              description: GitHub Username and Personal Access Token
+              id: "github-user-token"
+              description: "GitHub Username and Personal Access Token"
               username: "${GITHUB_OWNER}"
               password: "${GITHUB_TOKEN}"
 

@@ -1,13 +1,25 @@
+
+# Configuration as Code
 configuration-as-code
 job-dsl
+
+# Pipeline
 workflow-aggregator
 workflow-multibranch
+
+# GitHub integration
 git
 github-branch-source
+
+# Credentials
 credentials
 credentials-binding
 plain-credentials
+
+# Docker Pipeline
 docker-workflow
 docker-commons
+
+# Reports and build utilities
 junit
 timestamper

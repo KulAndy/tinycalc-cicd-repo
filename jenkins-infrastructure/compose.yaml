@@ -30,7 +30,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
 
     group_add:
-      - "${DOCKER_GID:-999}"
+      - "${DOCKER_GID:?Set DOCKER_GID}"
 
 volumes:
-  jenkins_home:
+  jenkins_home: {}
